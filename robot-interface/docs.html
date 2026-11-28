@@ -1049,6 +1049,7 @@ runWhenDOMLoaded(addCopyButtonToCodeCells)
 <li><a class="reference internal" href="#examples">Examples</a></li>
 <li><a class="reference internal" href="#planning-and-previewing">Planning and previewing</a><ul>
 <li><a class="reference internal" href="#planning-a-trajectory">Planning a trajectory</a></li>
+<li><a class="reference internal" href="#planning-a-move-in-joint-space">Planning a move in joint space</a></li>
 <li><a class="reference internal" href="#previewing-in-swift">Previewing in Swift</a></li>
 <li><a class="reference internal" href="#preview-then-robot">Preview, then robot</a></li>
 </ul>
@@ -1058,6 +1059,7 @@ runWhenDOMLoaded(addCopyButtonToCodeCells)
 <li><a class="reference internal" href="#running-a-trajectory">Running a trajectory</a></li>
 <li><a class="reference internal" href="#stopping">Stopping</a></li>
 <li><a class="reference internal" href="#moving-home">Moving home</a></li>
+<li><a class="reference internal" href="#velocity-control">Velocity control</a></li>
 <li><a class="reference internal" href="#the-gripper">The gripper</a></li>
 </ul>
 </li>
@@ -1079,11 +1081,21 @@ runWhenDOMLoaded(addCopyButtonToCodeCells)
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.set_trajectory_callback"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.set_trajectory_callback()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.run_joint_trajectory"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.run_joint_trajectory()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.move_home"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.move_home()</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.start_servo"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.start_servo()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.stop"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.stop()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.recover"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.recover()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.move_gripper"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.move_gripper()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.setupSignalHandler"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.setupSignalHandler()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.join"><code class="docutils literal notranslate"><span class="pre">FrankaJointTrajectoryController.join()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#csc376_franky.Servo"><code class="docutils literal notranslate"><span class="pre">Servo</span></code></a><ul>
+<li><a class="reference internal" href="#csc376_franky.Servo.active"><code class="docutils literal notranslate"><span class="pre">Servo.active</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.Servo.error"><code class="docutils literal notranslate"><span class="pre">Servo.error</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.Servo.status"><code class="docutils literal notranslate"><span class="pre">Servo.status</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.Servo.limited"><code class="docutils literal notranslate"><span class="pre">Servo.limited</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.Servo.set_twist"><code class="docutils literal notranslate"><span class="pre">Servo.set_twist()</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.Servo.stop"><code class="docutils literal notranslate"><span class="pre">Servo.stop()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#csc376_franky.Gripper"><code class="docutils literal notranslate"><span class="pre">Gripper</span></code></a><ul>
@@ -1163,6 +1175,7 @@ runWhenDOMLoaded(addCopyButtonToCodeCells)
 <li><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator"><code class="docutils literal notranslate"><span class="pre">RuckigMotionGenerator</span></code></a><ul>
 <li><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.calculate_cartesian_pose_trajectory"><code class="docutils literal notranslate"><span class="pre">RuckigMotionGenerator.calculate_cartesian_pose_trajectory()</span></code></a></li>
 <li><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.cartesian_pose_to_joint_trajectory"><code class="docutils literal notranslate"><span class="pre">RuckigMotionGenerator.cartesian_pose_to_joint_trajectory()</span></code></a></li>
+<li><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.calculate_joint_trajectory"><code class="docutils literal notranslate"><span class="pre">RuckigMotionGenerator.calculate_joint_trajectory()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -1252,7 +1265,9 @@ previews in Swift, and talks to the miniPC. It needs no libfranka, no real-time
 kernel and no compiler, so it runs on any lab PC.</p></li>
 <li><p><strong>miniPC</strong>: the robot server (<code class="docutils literal notranslate"><span class="pre">robot-interface/server/</span></code>). It is the only program
 that talks to the robot. It checks every trajectory, runs a joint impedance
-controller at 1 kHz, and sends the robot’s state to the GPU PCs.</p></li>
+controller at 1 kHz, and sends the robot’s state to the GPU PCs. It can also make
+the robot follow a velocity that a GPU PC streams to it
+(see <a class="reference internal" href="#robot-interface-servo"><span class="std std-ref">Velocity control</span></a>).</p></li>
 </ul>
 <p>Both GPU PCs of a station can work at the same time. Each one sees the robot’s
 state, so each can plan and preview from where the robot actually is. The robot
@@ -1301,6 +1316,8 @@ Toolbox, Ruckig and <code class="docutils literal notranslate"><span class="pre"
 <span class="n">cd</span> <span class="o">~/</span><span class="n">csc376_franky_examples</span> <span class="o">&amp;&amp;</span> <span class="n">python</span> <span class="n">visualize_then_execute_trajectory</span><span class="o">.</span><span class="n">py</span>
 </pre></div>
 </div>
+<p>This page (<code class="docutils literal notranslate"><span class="pre">docs.html</span></code>, to open in a browser) and the README are next to the
+examples, in <code class="docutils literal notranslate"><span class="pre">$CONDA_PREFIX/share/csc376_franky</span></code>.</p>
 <p><strong>Dev container</strong>: nothing to install either; it installs <code class="docutils literal notranslate"><span class="pre">csc376_franky</span></code> from
 <code class="docutils literal notranslate"><span class="pre">robot-interface/</span></code> in editable mode.</p>
 <p><strong>Anywhere else</strong>: install the Toolbox from the course fork as its README says,
@@ -1337,19 +1354,28 @@ environment variables <code class="docutils literal notranslate"><span class="pr
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">visualize_then_execute_trajectory.py</span></code></p></td>
 <td><p>Moves 10 cm: preview in Swift, then on the robot after you type <code class="docutils literal notranslate"><span class="pre">yes</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">visualize_and_move_gripper.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">visualize_then_execute_joint_trajectory.py</span></code></p></td>
+<td><p>Moves in joint space to the Toolbox’s ready pose (<code class="docutils literal notranslate"><span class="pre">qr</span></code>), or from there to
+libfranka’s home pose: preview in Swift, then on the robot after you type
+<code class="docutils literal notranslate"><span class="pre">yes</span></code> (see <a class="reference internal" href="#robot-interface-joint-space"><span class="std std-ref">Planning a move in joint space</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">visualize_and_move_gripper.py</span></code></p></td>
 <td><p>Closes and opens the gripper, in Swift and then on the robot</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim_or_real_trajectory.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim_or_real_trajectory.py</span></code></p></td>
 <td><p>A 10 cm square, in Swift (<code class="docutils literal notranslate"><span class="pre">simulation</span> <span class="pre">=</span> <span class="pre">True</span></code>) or on the robot</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim_or_real_trajectory_with_wrapper.py</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim_or_real_trajectory_with_wrapper.py</span></code></p></td>
 <td><p>The square in Swift, then on the robot, through
 <a class="reference internal" href="#csc376_franky.robot_wrapper.RobotWrapper" title="csc376_franky.robot_wrapper.RobotWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">RobotWrapper</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">move_home.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">move_home.py</span></code></p></td>
 <td><p>Moves the robot to libfranka’s home pose after you type <code class="docutils literal notranslate"><span class="pre">yes</span></code>
 (see <a class="reference internal" href="#robot-interface-home"><span class="std std-ref">Moving home</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">velocity_control.py</span></code></p></td>
+<td><p>Moves the hand 3 cm up under velocity control after you type <code class="docutils literal notranslate"><span class="pre">yes</span></code>
+(see <a class="reference internal" href="#robot-interface-servo"><span class="std std-ref">Velocity control</span></a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1364,8 +1390,9 @@ move of the end effector between two poses, in two steps:</p>
 <li><p><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.calculate_cartesian_pose_trajectory" title="csc376_franky.motion_generator.RuckigMotionGenerator.calculate_cartesian_pose_trajectory"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_cartesian_pose_trajectory()</span></code></a>
 interpolates from <code class="docutils literal notranslate"><span class="pre">se3_start</span></code> to <code class="docutils literal notranslate"><span class="pre">se3_target</span></code> with
 <a class="reference external" href="https://github.com/pantor/ruckig">Ruckig</a>, which limits the velocity,
-acceleration and jerk. It returns the Cartesian trajectory and the time between
-its points, <code class="docutils literal notranslate"><span class="pre">dt</span></code> (0.01 s).</p></li>
+acceleration and jerk. It returns the Cartesian trajectory, whose points are
+the end effector’s position and the rotation vector of its orientation, and
+the time between them, <code class="docutils literal notranslate"><span class="pre">dt</span></code> (0.01 s).</p></li>
 <li><p><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.cartesian_pose_to_joint_trajectory" title="csc376_franky.motion_generator.RuckigMotionGenerator.cartesian_pose_to_joint_trajectory"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cartesian_pose_to_joint_trajectory()</span></code></a>
 solves the inverse kinematics of every point with the Toolbox, each one starting
 from the solution of the point before it. It returns the joint trajectory that
@@ -1406,11 +1433,77 @@ Cartesian limits from its datasheet, for translation and for rotation:</p>
 the miniPC refuses a joint trajectory that does not start at the robot’s measured
 joint positions, so take <code class="docutils literal notranslate"><span class="pre">q_start</span></code> from
 <a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.get_current_joint_positions" title="csc376_franky.FrankaJointTrajectoryController.get_current_joint_positions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_current_joint_positions()</span></code></a>.</p></li>
-<li><p>The orientation is interpolated as a rotation vector, component by component.
-That only follows a rotation about a fixed axis when the start and target
-orientations are close: plan a large reorientation as several short moves.</p></li>
+<li><p>The end effector turns from the start orientation to the target’s about one
+fixed axis, the short way round, so by at most half a turn. To turn it further,
+or the long way round, plan two moves.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cartesian_pose_to_joint_trajectory</span></code> raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> when the inverse
 kinematics finds no solution for a pose, for example a target out of reach.</p></li>
+</ul>
+</section>
+<section id="planning-a-move-in-joint-space">
+<span id="robot-interface-joint-space"></span><h3>Planning a move in joint space<a class="headerlink" href="#planning-a-move-in-joint-space" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="#csc376_franky.motion_generator.RuckigMotionGenerator.calculate_joint_trajectory" title="csc376_franky.motion_generator.RuckigMotionGenerator.calculate_joint_trajectory"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_joint_trajectory()</span></code></a>
+plans a move between two sets of joint positions instead of two poses, in one step:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">q_start</span> <span class="o">=</span> <span class="n">robot</span><span class="o">.</span><span class="n">get_current_joint_positions</span><span class="p">()</span>
+<span class="n">q_target</span> <span class="o">=</span> <span class="n">panda</span><span class="o">.</span><span class="n">qr</span>  <span class="c1"># the joint positions to end at</span>
+<span class="n">q_traj</span><span class="p">,</span> <span class="n">dt</span> <span class="o">=</span> <span class="n">motion_generator</span><span class="o">.</span><span class="n">calculate_joint_trajectory</span><span class="p">(</span><span class="n">q_start</span><span class="p">,</span> <span class="n">q_target</span><span class="p">)</span>
+
+<span class="n">visualizer</span><span class="o">.</span><span class="n">run_joint_trajectory</span><span class="p">(</span><span class="n">q_traj</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+<span class="n">robot</span><span class="o">.</span><span class="n">run_joint_trajectory</span><span class="p">(</span><span class="n">q_traj</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The joints go straight from <code class="docutils literal notranslate"><span class="pre">q_start</span></code> to <code class="docutils literal notranslate"><span class="pre">q_target</span></code> in joint space: they start
+together and arrive together, and at every moment each joint has gone the same
+fraction of its way. Ruckig sets the pace, as fast as the velocity, acceleration
+and jerk limits of every joint allow. The result is a joint trajectory like that of
+<code class="docutils literal notranslate"><span class="pre">cartesian_pose_to_joint_trajectory</span></code>, with the same <code class="docutils literal notranslate"><span class="pre">dt</span></code>.</p>
+<p>Plan in joint space when it is the joint positions that matter: to bring the arm to
+a known configuration before a task, for example. No inverse kinematics is
+involved, so the robot ends at <code class="docutils literal notranslate"><span class="pre">q_target</span></code> itself. A Cartesian move to
+<code class="docutils literal notranslate"><span class="pre">panda.fkine(q_target)</span></code> ends with the end effector at the same pose, but not
+always with the joints at <code class="docutils literal notranslate"><span class="pre">q_target</span></code>: the Panda has seven joints, and more than
+one set of joint positions reaches a pose.</p>
+<p>The three factors of <code class="docutils literal notranslate"><span class="pre">calculate_joint_trajectory</span></code> scale the Panda’s joint limits
+from its datasheet:</p>
+<table class="wrap-literals docutils align-default">
+<colgroup>
+<col style="width: 35.0%"/>
+<col style="width: 15.0%"/>
+<col style="width: 50.0%"/>
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Factor</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Limits of joints 1 to 7</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relative_vel_factor</span></code></p></td>
+<td><p>0.1</p></td>
+<td><p>2.175 rad/s (joints 1 to 4), 2.61 rad/s (joints 5 to 7)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">relative_acc_factor</span></code></p></td>
+<td><p>0.05</p></td>
+<td><p>15, 7.5, 10, 12.5, 15, 20, 20 rad/s²</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relative_jerk_factor</span></code></p></td>
+<td><p>0.001</p></td>
+<td><p>7500, 3750, 5000, 6250, 7500, 10 000, 10 000 rad/s³</p></td>
+</tr>
+</tbody>
+</table>
+<p>Three things to know when planning in joint space:</p>
+<ul class="simple">
+<li><p>The end effector’s path is not planned. It is whatever the joints make it, a
+curve and not a straight line, so look at the preview before the move runs on
+the robot.</p></li>
+<li><p>The miniPC refuses a trajectory that is faster than its velocity scale, so
+<code class="docutils literal notranslate"><span class="pre">relative_vel_factor</span></code> can be at most 0.3. With the default factors, joint 1
+takes about 8 s for a quarter turn.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">q_target</span></code> has to be inside the robot’s joint limits, in radians:
+<code class="docutils literal notranslate"><span class="pre">calculate_joint_trajectory</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if it is not. The miniPC
+keeps every trajectory 0.01 rad away from the limits, and refuses one that comes
+closer (<code class="docutils literal notranslate"><span class="pre">JointLimitsExceeded</span></code>).</p></li>
 </ul>
 <p>A trajectory does not have to come from the motion generator. The robot runs any
 N x 7 array of joint positions that passes the miniPC’s checks
@@ -1536,6 +1629,82 @@ is clear first.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">speed_factor</span></code> (0.2 by default) can be at most the miniPC’s velocity scale, 0.3.
 <code class="docutils literal notranslate"><span class="pre">stop()</span></code>, Ctrl+C and the miniPC’s other checks work as they do for a trajectory.</p>
+<p>For a move home that you can preview, plan it in joint space instead, to
+<code class="docutils literal notranslate"><span class="pre">protocol.HOME_JOINT_POSITIONS</span></code> (see <a class="reference internal" href="#robot-interface-joint-space"><span class="std std-ref">Planning a move in joint space</span></a>).</p>
+</section>
+<section id="velocity-control">
+<span id="robot-interface-servo"></span><h3>Velocity control<a class="headerlink" href="#velocity-control" title="Link to this heading"></a></h3>
+<p>For a motion that is not known in advance, such as visual servoing, the robot can
+follow a velocity that your program keeps sending instead of a trajectory:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">robot</span><span class="o">.</span><span class="n">start_servo</span><span class="p">()</span> <span class="k">as</span> <span class="n">servo</span><span class="p">:</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
+        <span class="n">twist</span> <span class="o">=</span> <span class="o">...</span>  <span class="c1"># [vx, vy, vz, wx, wy, wz], from a camera image for example</span>
+        <span class="n">servo</span><span class="o">.</span><span class="n">set_twist</span><span class="p">(</span><span class="n">twist</span><span class="p">)</span>  <span class="c1"># in the end effector's own frame, or frame="base"</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="#csc376_franky.FrankaJointTrajectoryController.start_servo" title="csc376_franky.FrankaJointTrajectoryController.start_servo"><code class="xref py py-meth docutils literal notranslate"><span class="pre">start_servo()</span></code></a> puts the robot
+under velocity control and returns a <a class="reference internal" href="#csc376_franky.Servo" title="csc376_franky.Servo"><code class="xref py py-class docutils literal notranslate"><span class="pre">Servo</span></code></a>. The end effector
+follows the twist of the last <a class="reference internal" href="#csc376_franky.Servo.set_twist" title="csc376_franky.Servo.set_twist"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_twist()</span></code></a>: its linear
+velocity [m/s], then its angular velocity [rad/s].
+<a class="reference internal" href="#csc376_franky.Servo.stop" title="csc376_franky.Servo.stop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stop()</span></code></a>, or leaving the <code class="docutils literal notranslate"><span class="pre">with</span></code> block, slows the robot
+down to rest. Meanwhile the robot is busy for the other GPU PC, as during a
+trajectory.</p>
+<p>Nothing is previewed, so the miniPC keeps the motion within limits of its own,
+whatever twist it is sent:</p>
+<table class="wrap-literals docutils align-default">
+<colgroup>
+<col style="width: 50.0%"/>
+<col style="width: 25.0%"/>
+<col style="width: 25.0%"/>
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>The miniPC</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">servo.limited</span></code> then has</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Takes the twist to be zero when no new one has come in time, so the robot
+stops when your program does</p></td>
+<td><p>0.25 s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Scales down a twist that is too fast, keeping its direction</p></td>
+<td><p>0.1 m/s, 0.5 rad/s</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">speed</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Changes the twist gradually</p></td>
+<td><p>0.3 s from rest to those speeds</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Does not drive the end effector below a minimum height above the robot’s base</p></td>
+<td><p>0.02 m</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Slows all joints down together where one would be too fast, as near a
+singularity</p></td>
+<td><p>0.3 × the joint velocity limits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">joint_velocity</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Stops the robot before a joint limit</p></td>
+<td><p>0.05 rad before it</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">joint_position</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Slows the robot down to a crawl near a singularity (the arm stretched out,
+for example), where the end effector cannot move the way it is asked to
+and would go astray</p></td>
+<td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">singularity</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>So call <code class="docutils literal notranslate"><span class="pre">set_twist()</span></code> at a steady rate, for example once for every camera image.
+<a class="reference internal" href="#csc376_franky.Servo.limited" title="csc376_franky.Servo.limited"><code class="xref py py-attr docutils literal notranslate"><span class="pre">limited</span></code></a> names what holds the robot back at the moment.</p>
+<p>Velocity control ends by itself, and the next <code class="docutils literal notranslate"><span class="pre">set_twist()</span></code> raises
+<a class="reference internal" href="#csc376_franky.RobotError" title="csc376_franky.RobotError"><code class="xref py py-class docutils literal notranslate"><span class="pre">RobotError</span></code></a>, when a reflex or the user stop stops the robot,
+when a joint cannot follow, and when any client calls <code class="docutils literal notranslate"><span class="pre">stop()</span></code>.
+<a class="reference internal" href="#csc376_franky.Servo.error" title="csc376_franky.Servo.error"><code class="xref py py-attr docutils literal notranslate"><span class="pre">error</span></code></a> then says why, and the <code class="docutils literal notranslate"><span class="pre">with</span></code> block raises
+it at its end if nothing else did.</p>
 </section>
 <section id="the-gripper">
 <h3>The gripper<a class="headerlink" href="#the-gripper" title="Link to this heading"></a></h3>
@@ -1631,6 +1800,8 @@ wait for it.</p></li>
 is, so the miniPC refuses it. Plan again from <code class="docutils literal notranslate"><span class="pre">get_current_joint_positions()</span></code>.</p></li>
 <li><p>The gripper is shared the same way: one command at a time, and not while the
 other PC’s trajectory runs.</p></li>
+<li><p>Velocity control takes the robot like a trajectory does: while one PC has it, the
+other’s requests raise <code class="docutils literal notranslate"><span class="pre">RobotBusy</span></code>, and its <code class="docutils literal notranslate"><span class="pre">stop()</span></code> ends it.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">RtbVisualizer(...,</span> <span class="pre">real_robot=robot)</span></code> adds a translucent blue Panda that
 follows the real robot, so each PC sees when the other one moves it.</p></li>
 </ul>
@@ -1683,9 +1854,32 @@ surroundings, then <code class="docutils literal notranslate"><span class="pre">
 <td><p>The robot moved since the plan was made: plan again from
 <code class="docutils literal notranslate"><span class="pre">get_current_joint_positions()</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">JointLimitsExceeded</span></code></p></td>
+<td><p>A point of the trajectory is closer than 0.01 rad to one of the robot’s
+joint limits, or beyond it; the message names the joint and the range it
+may be in. A move in joint space is closest to the limits at its ends, so
+look at <code class="docutils literal notranslate"><span class="pre">q_target</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">JointVelocitiesAboveMaximumAllowed</span></code></p></td>
+<td><p>A joint would have to move faster than the miniPC allows. Slow the
+trajectory down (a lower <code class="docutils literal notranslate"><span class="pre">relative_vel_factor</span></code>). Near a singularity (the
+arm folded up close to its base, or stretched out) even a slow move of the
+end effector needs fast joints</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">JointAccelerationsAboveMaximumAllowed</span></code></p></td>
 <td><p>The trajectory changes a joint’s velocity too abruptly at one point (a
 reversal, a sharp corner). Spread the change over more points</p></td>
+</tr>
+<tr class="row-odd"><td><p>Either of the two, or <code class="docutils literal notranslate"><span class="pre">JointDistancesAboveMaxJointDifference</span></code>, for a plan
+that turns the end effector, whatever its factors</p></td>
+<td><p>Before version 2.4, <code class="docutils literal notranslate"><span class="pre">csc376_franky</span></code> made the end effector’s orientation
+jump at one point of such a plan. <code class="docutils literal notranslate"><span class="pre">csc376_franky.__version__</span></code> says which
+version a program runs: it needs 2.4 or later</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'RuckigMotionGenerator'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span>
+<span class="pre">'calculate_joint_trajectory'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">csc376_franky</span></code> plans in joint space since version 2.5, and the program
+runs an older one</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TrackingErrorTooLarge</span></code></p></td>
 <td><p>A joint could not follow its command (contact, someone pushed the robot) and
@@ -1693,7 +1887,8 @@ the motion was stopped</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IncompatibleVersion</span></code></p></td>
 <td><p>The GPU PC’s <code class="docutils literal notranslate"><span class="pre">csc376_franky</span></code> and the robot server are from different
-versions of the repository</p></td>
+versions of the repository. <code class="docutils literal notranslate"><span class="pre">...</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">velocity</span> <span class="pre">control</span></code>: the robot server
+is older than 2.2</p></td>
 </tr>
 </tbody>
 </table>
@@ -1782,6 +1977,26 @@ joint velocity and acceleration limits, up to the server’s velocity scale
 run_joint_trajectory; Ctrl+C stops the robot, then raises KeyboardInterrupt.</p>
 </dd></dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="csc376_franky.FrankaJointTrajectoryController.start_servo">
+<span class="sig-name descname"><span class="pre">start_servo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.FrankaJointTrajectoryController.start_servo" title="Link to this definition"></a></dt>
+<dd><p>Put the robot under velocity control (servoing) and return its Servo.</p>
+<p>The end effector then follows the twist of Servo.set_twist, which a
+program sends again and again: from each camera image, for example.
+It ends with Servo.stop(), or at the end of a with block:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>with robot.start_servo() as servo:</dt><dd><dl class="simple">
+<dt>while …:</dt><dd><p>servo.set_twist([0, 0, 0.01, 0, 0, 0])  # 1 cm/s along the hand’s z axis</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</div></blockquote>
+<p>The robot is busy for other clients meanwhile, as during a trajectory.
+Raises RobotError if the miniPC refuses, for the reasons it refuses a
+trajectory for (RobotBusy, RobotNotReady).</p>
+</dd></dl>
+<dl class="py method">
 <dt class="sig sig-object py" id="csc376_franky.FrankaJointTrajectoryController.stop">
 <span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.FrankaJointTrajectoryController.stop" title="Link to this definition"></a></dt>
 <dd><p>Stop the running trajectory, whichever client started it: the robot
@@ -1808,6 +2023,62 @@ again. Check the robot and its surroundings first.</p>
 <dt class="sig sig-object py" id="csc376_franky.FrankaJointTrajectoryController.join">
 <span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.FrankaJointTrajectoryController.join" title="Link to this definition"></a></dt>
 <dd><p>Not needed any more: the control loop runs on the miniPC.</p>
+</dd></dl>
+</dd></dl>
+<dl class="py class">
+<dt class="sig sig-object py" id="csc376_franky.Servo">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">csc376_franky.</span></span><span class="sig-name descname"><span class="pre">Servo</span></span><a class="headerlink" href="#csc376_franky.Servo" title="Link to this definition"></a></dt>
+<dd><p>The robot under velocity control, from FrankaJointTrajectoryController.start_servo().</p>
+<p>The end effector follows the twist of set_twist() until stop(). The miniPC
+keeps the motion within its limits whatever the twist: it scales a twist
+that is too fast, changes speed gradually, stops the robot before a joint
+limit, and keeps the end effector above a minimum height. It also
+replaces a twist that is older than its timeout (0.25 s unless the miniPC
+was set up otherwise) by zero, so the robot only moves while set_twist()
+keeps being called.</p>
+<p>As a context manager it stops the robot at the end of the with block, and
+raises the RobotError that ended velocity control if something else did.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="csc376_franky.Servo.active">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">active</span></span><a class="headerlink" href="#csc376_franky.Servo.active" title="Link to this definition"></a></dt>
+<dd><p>True until velocity control has ended, by stop() or by itself.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="csc376_franky.Servo.error">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">error</span></span><a class="headerlink" href="#csc376_franky.Servo.error" title="Link to this definition"></a></dt>
+<dd><p>The RobotError that says why velocity control ended, if it was not by stop().</p>
+<p>None otherwise. error.code is ErrorCodes.Interrupted when another
+client’s stop() ended it, and ErrorCodes.ControlException after a
+reflex, for example.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="csc376_franky.Servo.status">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">status</span></span><a class="headerlink" href="#csc376_franky.Servo.status" title="Link to this definition"></a></dt>
+<dd><p>What the miniPC reports of this velocity control, or None once it has ended.</p>
+<p>A dict with “twist”, the twist the robot is following now in the base
+frame, and “limited”, the names of what holds that back from the twist
+it was given: “timeout” (no new twist in time), “speed”, “height”,
+“joint_velocity”, “joint_position”, “singularity”.</p>
+</dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="csc376_franky.Servo.limited">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">limited</span></span><a class="headerlink" href="#csc376_franky.Servo.limited" title="Link to this definition"></a></dt>
+<dd><p>The names of what holds the robot back from the twist it was given (see status).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="csc376_franky.Servo.set_twist">
+<span class="sig-name descname"><span class="pre">set_twist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">twist</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'end_effector'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.Servo.set_twist" title="Link to this definition"></a></dt>
+<dd><p>The twist for the end effector to follow from now on.</p>
+<p>twist is [vx, vy, vz, wx, wy, wz]: the linear velocity of the end
+effector’s origin [m/s], then its angular velocity [rad/s], in the
+end effector’s own frame (“end_effector”) or the robot’s (“base”).
+Raises RobotError once velocity control has ended (e.code says why).</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="csc376_franky.Servo.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.Servo.stop" title="Link to this definition"></a></dt>
+<dd><p>Slow the robot down to rest and end velocity control.</p>
+<p>Returns True if it was still running, once the robot has stopped.</p>
 </dd></dl>
 </dd></dl>
 <dl class="py class">
@@ -2093,9 +2364,12 @@ server/include/csc376_franky/common.hpp.</p>
 starting from se3_start and ending at se3_target. The trajectory also follows
 the given cartesian constraints: relative_vel_factor, relative_acc_factor, and relative_jerk_factor
 which implicitly converts to a joint constraint :).</p>
-<p>The rotation vector’s components are interpolated linearly, which only
-follows a rotation about a fixed axis when the start and target
-orientations are close. Plan a large reorientation as several short moves.</p>
+<p>The end effector goes from the position of se3_start to that of
+se3_target, and turns from the orientation of se3_start to that of
+se3_target about one fixed axis, the short way round: by at most half a
+turn. Where the two orientations are exactly half a turn apart, either
+way round is as short, and rounding decides which one it takes. The
+rotation limits apply to the angle turned about that axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2116,7 +2390,11 @@ Limits the cartesian jerk during the entire trajectory.</p></li>
 <dd class="field-odd"><p><ul class="simple">
 <li><p><strong>cartesian_pose_traj</strong> (<em>list[list]</em>) – List of a List: [[x, y, z, rx, ry, rz, elbow_angle], … ].
 Cartesian pose trajectory of the end effector, from se3_start (at time 0)
-to se3_target.</p></li>
+to se3_target: its position [m] and the rotation vector of its
+orientation [rad], in the base frame. A rotation vector is not
+continuous: where the end effector is half a turn from the base frame
+(a hand pointing down, for example), it can change sign from one point
+to the next although the orientation hardly changes.</p></li>
 <li><p><strong>self.dt</strong> (<em>float</em>) – Delta time between trajectory points of the cartsian_pose_traj.</p></li>
 </ul>
 </p>
@@ -2135,7 +2413,9 @@ from the model.</p>
 <li><p><strong>q_start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span>) – The robot’s current joint positions to determine redundant solutions in the IK.
 The size is joint_dof of robot.</p></li>
 <li><p><strong>cartesian_pose_traj</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>]</span>) – List of a List: [[x, y, z, rx, ry, rz, elbow_angle], … ].
-Cartesian pose trajectory of the end effector.</p></li>
+Cartesian pose trajectory of the end effector: its position [m] and
+the rotation vector of its orientation [rad], in the base frame, as
+calculate_cartesian_pose_trajectory returns it.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2146,6 +2426,60 @@ Cartesian pose trajectory of the end effector.</p></li>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If inverse kinematics finds no solution for one of the poses.</p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="csc376_franky.motion_generator.RuckigMotionGenerator.calculate_joint_trajectory">
+<span class="sig-name descname"><span class="pre">calculate_joint_trajectory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q_start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">q_target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_vel_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_acc_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_jerk_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#csc376_franky.motion_generator.RuckigMotionGenerator.calculate_joint_trajectory" title="Link to this definition"></a></dt>
+<dd><p>Plans a move in joint space: a smooth joint trajectory (limited vel, acc and jerk)
+starting from q_start and ending at q_target, at rest at both ends.</p>
+<p>The joints go straight from q_start to q_target in joint space. They
+start together and arrive together, and at every moment each joint has
+gone the same fraction of its way, so no joint leaves the range between
+its start and its target. The move is as fast as the velocity,
+acceleration and jerk limits of every joint allow, scaled by
+relative_vel_factor, relative_acc_factor and relative_jerk_factor.</p>
+<p>No inverse kinematics is involved, so the robot ends at q_target itself.
+The end effector’s path in between is whatever the joints make it, not a
+straight line: preview the trajectory before it runs on the robot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>q_start</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span>) – The joint positions the trajectory starts at [rad], 7 numbers.
+Usually the current joint positions of the robot.</p></li>
+<li><p><strong>q_target</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span>) – The joint positions the trajectory ends at [rad], 7 numbers inside
+the Panda’s joint limits (PANDA_POS_LIM_JOINT).</p></li>
+<li><p><strong>relative_vel_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – 0-1 multiplication factor to multiply PANDA_VEL_LIM_JOINT.
+Limits the velocity of every joint during the entire trajectory.
+The miniPC refuses a trajectory that is faster than its velocity
+scale, 0.3 unless it was set up otherwise.</p></li>
+<li><p><strong>relative_acc_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – 0-1 multiplication factor to multiply PANDA_ACC_LIM_JOINT.
+Limits the acceleration of every joint during the entire trajectory.</p></li>
+<li><p><strong>relative_jerk_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – 0-1 multiplication factor to multiply PANDA_JERK_LIM_JOINT.
+Limits the jerk of every joint during the entire trajectory.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>q_traj</strong> (<em>list[np.ndarray]</em>) – List of np.ndarray of joint positions with size of joint_dof of robot,
+from q_start (at time 0) to q_target: what the visualizer and the
+robot run. Where q_target is q_start, it is those two points.</p></li>
+<li><p><strong>self.dt</strong> (<em>float</em>) – Delta time between trajectory points of the q_traj.</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If q_start or q_target is not 7 finite numbers, q_target is outside
+    the Panda’s joint limits, or a factor is not larger than 0 and at
+    most 1.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If the move would take longer than the miniPC runs a trajectory for,
+    10 minutes: the factors are too small for it.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -2262,7 +2596,19 @@ The server answers each request once, when it has finished:</p>
 </pre></div>
 </div>
 <p>Requests: hello (first), state, ping, heartbeat, execute, move_home, stop,
-recover, gripper_homing, gripper_move, gripper_grasp, gripper_stop.</p>
+recover, servo_start, servo_twist, servo_stop, gripper_homing, gripper_move,
+gripper_grasp, gripper_stop.</p>
+<p>Velocity control (servoing) is one request that lasts as long as the motion:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"servo_start"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="mi">8</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>The server answers it when velocity control has ended. Meanwhile the client
+streams the twist the end effector should follow, as notifications:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"servo_twist"</span><span class="p">,</span> <span class="s2">"twist"</span><span class="p">:</span> <span class="p">[</span><span class="n">vx</span><span class="p">,</span> <span class="n">vy</span><span class="p">,</span> <span class="n">vz</span><span class="p">,</span> <span class="n">wx</span><span class="p">,</span> <span class="n">wy</span><span class="p">,</span> <span class="n">wz</span><span class="p">],</span> <span class="s2">"frame"</span><span class="p">:</span> <span class="s2">"end_effector"</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>and ends it with servo_stop. The hello reply lists “servo” among its
+“features” if the server has it.</p>
 </section>
 </section>
 <section id="credits-and-licence">
@@ -2288,7 +2634,7 @@ have the licence and the details.</p>
   <hr/>
 
   <div role="contentinfo">
-  <p>Copyright &#169; 2020-present, Jesse Haviland and Peter Corke: built 2026-11-13.
+  <p>Copyright &#169; 2020-present, Jesse Haviland and Peter Corke: built 2026-11-23.
   </p>
   <a href="https://github.com/petercorke/robotics-toolbox-python" class="footer-github-link">GitHub</a>
 
